@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Classic Music Player</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;background:#101116;
+ color:white;font-family:Arial,sans-serif;
+ display:flex;justify-content:center;align-items:center;
+ padding:20px
+}
+.player{
+ width:100%;max-width:390px;background:#1d1f27;
+ border:1px solid #343640;border-radius:25px;
+ padding:22px;box-shadow:0 15px 40px #0008
+}
+.header{display:flex;justify-content:space-between;
+ align-items:center;color:#d9bd82;letter-spacing:2px}
+.cover{
+ width:100%;height:220px;object-fit:cover;
+ border-radius:17px;margin:22px 0 15px;
+ background:#30313a
+}
+h2{text-align:center;margin:8px 0}
+.artist{text-align:center;color:#aaa;font-size:14px}
+input[type=range]{width:100%;accent-color:#d9bd82}
+.times{display:flex;justify-content:space-between;
+ color:#aaa;font-size:12px}
+.controls{display:flex;align-items:center;
+ justify-content:center;gap:23px;margin:22px 0}
+button{
+ border:0;cursor:pointer;color:white;
+ background:#343640;border-radius:12px;
+ padding:11px 14px;font-size:15px
+}
+.play{
+ width:58px;height:58px;border-radius:50%;
+ background:#d9bd82;color:#171717;font-size:23px
+}
+.section{display:flex;justify-content:space-between;
+ align-items:center;margin-top:22px}
+.song{
+ display:flex;align-items:center;justify-content:space-between;
+ padding:12px;border-radius:12px;background:#292b34;
+ margin-top:9px;cursor:pointer
+}
+.song.active{border:1px solid #d9bd82}
+.song small{display:block;color:#aaa;margin-top:4px}
+.actions{display:flex;gap:8px;margin-top:15px}
+.actions button{flex:1;font-size:12px}
+.volume{display:flex;align-items:center;gap:10px;
+ margin-top:15px;color:#aaa}
+#volume{flex:1}
+</style>
+</head>
+<body>
+<div class="player">
+ <div class="header"><b>MY MUSIC PLAYER</b><span>♫</span></div>
+ <img id="cover" class="cover"
+ src="https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=600"
+ alt="Album Cover">
+ <h2 id="title">Welcome to Music</h2>
+ <div class="artist" id="artist">Choose your song</div>
+ <input type="range" id="progress" value="0" min="0" max="100">
+ <div class="times"><span id="current">0:00</span><span id="duration">0:00</span></div>
+ <div class="controls">
+  <button onclick="toggleShuffle()">🔀</button>
+  <button onclick="previousSong()">⏮</button>
+  <button class="play" id="playBtn" onclick="togglePlay()">▶</button>
+  <button onclick="nextSong()">⏭</button>
+  <button onclick="toggleRepeat()">🔁</button>
+ </div>
+ <div class="volume"><span>🔊</span><input id="volume" type="range" min="0" max="1" step="0.01" value="0.8"></div>
+ <div class="section"><b>My Playlist</b><span style="color:#d9bd82">♫</span></div>
+ <div id="playlist"></div>
+ <div class="actions">
+  <button onclick="document.getElementById('songFile').click()">+ Add Song</button>
+  <button onclick="document.getElementById('coverFile').click()">+ Add Cover</button>
+ </div>
+ <input type="file" id="songFile" accept="audio/*" multiple hidden>
+ <input type="file" id="coverFile" accept="image/*" hidden>
+</div>
+<audio id="audio"></audio>
+<script>
+const audio = document.getElementById("audio");
+const progress = document.getElementById("progress");
+let songs = [
+ {title:"Demo Song 1",artist:"SoundHelix",src:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",cover:"https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=600"},
+ {title:"Demo Song 2",artist:"SoundHelix",src:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",cover:"https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=600"},
+ {title:"Demo Song 3",artist:"SoundHelix",src:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3",cover:"https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=600"}
+];
+let index=0,shuffle=false,repeat=false;
+let customCover={};
+function renderPlaylist(){
+ const list=document.getElementById("playlist");list.innerHTML="";
+ songs.forEach((song,i)=>{
+  const item=document.createElement("div");
+  item.className="song"+(i===index?" active":"");
+  item.innerHTML=`<div>♫ ${escapeHTML(song.title)}<small>${escapeHTML(song.artist)}</small></div><span>${i===index?"♪":"▶"}</span>`;
+  item.onclick=()=>loadSong(i,true);list.appendChild(item);
+ });
+}
+function escapeHTML(text){
+ return String(text).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function loadSong(i,play=false){
+ index=i;const song=songs[index];audio.src=song.src;
+ document.getElementById("title").textContent=song.title;
+ document.getElementById("artist").textContent=song.artist;
+ document.getElementById("cover").src=customCover[index]||song.cover;
+ renderPlaylist();
+ if(play)audio.play().then(()=>{document.getElementById("playBtn").textContent="Ⅱ";}).catch(()=>alert("Audio load korte internet ba valid MP3 file lagbe."));
+ else document.getElementById("playBtn").textContent="▶";
+}
+function togglePlay(){
+ if(!audio.src)return;
+ if(audio.paused)audio.play().then(()=>{document.getElementById("playBtn").textContent="Ⅱ";}).catch(()=>{});
+ else{audio.pause();document.getElementById("playBtn").textContent="▶";}
+}
+function nextSong(){
+ if(shuffle&&songs.length>1){let n;do{n=Math.floor(Math.random()*songs.length)}while(n===index);loadSong(n,true);}
+ else loadSong((index+1)%songs.length,true);
+}
+function previousSong(){if(audio.currentTime>3)audio.currentTime=0;else loadSong((index-1+songs.length)%songs.length,true);}
+function toggleShuffle(){shuffle=!shuffle;alert(shuffle?"Shuffle ON":"Shuffle OFF");}
+function toggleRepeat(){repeat=!repeat;alert(repeat?"Repeat ON":"Repeat OFF");}
+audio.addEventListener("timeupdate",()=>{
+ if(audio.duration){progress.value=(audio.currentTime/audio.duration)*100;
+ document.getElementById("current").textContent=formatTime(audio.currentTime);
+ document.getElementById("duration").textContent=formatTime(audio.duration);}
+});
+function formatTime(t){if(!isFinite(t))return "0:00";let m=Math.floor(t/60),s=Math.floor(t%60);return m+":"+String(s).padStart(2,"0");}
+progress.addEventListener("input",()=>{if(audio.duration)audio.currentTime=(progress.value/100)*audio.duration;});
+audio.addEventListener("ended",()=>{if(repeat){audio.currentTime=0;audio.play();}else nextSong();});
+document.getElementById("volume").addEventListener("input",e=>{audio.volume=e.target.value;});
+audio.volume=0.8;
+document.getElementById("songFile").addEventListener("change",e=>{
+ Array.from(e.target.files).forEach(file=>songs.push({title:file.name.replace(/\.[^/.]+$/,""),artist:"Your Music",src:URL.createObjectURL(file),cover:"https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=600"}));
+ renderPlaylist();e.target.value="";
+});
+document.getElementById("coverFile").addEventListener("change",e=>{
+ const file=e.target.files[0];if(file){const url=URL.createObjectURL(file);customCover[index]=url;document.getElementById("cover").src=url;}e.target.value="";
+});
+loadSong(0);
+</script>
+</body>
+</html>
