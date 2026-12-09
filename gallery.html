@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Gallery</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #fff;
+    color: #111;
+    transition: background .3s, color .3s;
+}
+
+body.dark {
+    background: #151515;
+    color: white;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    background: transparent;
+    color: inherit;
+}
+
+/* Header */
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 22px;
+    gap: 15px;
+}
+
+.header h1 {
+    font-size: 30px;
+}
+
+.header-icons {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.icon-btn {
+    font-size: 25px;
+    transition: transform .2s;
+}
+
+.icon-btn:hover {
+    transform: scale(1.15);
+}
+
+.search-box {
+    display: none;
+    width: 100%;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid #ccc;
+    outline: none;
+    background: inherit;
+    color: inherit;
+}
+
+.search-box.show {
+    display: block;
+}
+
+/* Category filters */
+
+.categories {
+    display: flex;
+    gap: 10px;
+    padding: 0 20px 18px;
+    overflow-x: auto;
+}
+
+.categories button {
+    padding: 10px 18px;
+    border-radius: 30px;
+    background: #eee;
+    white-space: nowrap;
+    transition: .3s;
+}
+
+body.dark .categories button {
+    background: #333;
+    color: white;
+}
+
+.categories button.active {
+    background: #cfa4df;
+    color: black;
+}
+
+.categories button:hover {
+    transform: translateY(-2px);
+}
+
+/* Gallery Grid */
+
+.gallery {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    padding: 15px;
+    padding-bottom: 110px;
+}
+
+.gallery.grid3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.album {
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.album img {
+    width: 100%;
+    height: 230px;
+    object-fit: cover;
+    border-radius: 16px;
+    transition: transform .4s, filter .4s, box-shadow .4s;
+}
+
+.album:hover img {
+    transform: scale(1.04);
+    filter: brightness(1.08);
+    box-shadow: 0 8px 25px rgba(0,0,0,.15);
+}
+
+.album h3 {
+    font-size: 17px;
+    margin-top: 10px;
+}
+
+.album p {
+    font-size: 13px;
+    opacity: .6;
+    margin-top: 4px;
+}
+
+/* Bottom Navigation */
+
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 15px 5px;
+    background: white;
+    border-top: 1px solid #ddd;
+    z-index: 10;
+}
+
+body.dark .bottom-nav {
+    background: #222;
+    border-color: #444;
+}
+
+.nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 10px 18px;
+    border-radius: 30px;
+    font-size: 12px;
+    transition: .3s;
+}
+
+.nav-item span {
+    font-size: 24px;
+}
+
+.nav-item.active {
+    background: #e4b8ef;
+    color: black;
+}
+
+.nav-item:hover {
+    transform: translateY(-3px);
+}
+
+/* Lightbox */
+
+.lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.96);
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    color: white;
+}
+
+.lightbox.show {
+    display: flex;
+}
+
+.lightbox img {
+    max-width: 90%;
+    max-height: 78vh;
+    object-fit: contain;
+    transition: opacity .2s;
+}
+
+.lightbox-info {
+    margin-top: 15px;
+    text-align: center;
+}
+
+.lightbox-controls {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    position: absolute;
+    top: 50%;
+    padding: 20px;
+    transform: translateY(-50%);
+}
+
+.lightbox-controls button {
+    background: rgba(255,255,255,.2);
+    color: white;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    font-size: 25px;
+}
+
+.close-lightbox {
+    position: absolute;
+    top: 25px;
+    right: 25px;
+    font-size: 35px;
+}
+
+.lightbox-actions {
+    position: absolute;
+    bottom: 25px;
+    display: flex;
+    gap: 20px;
+}
+
+.lightbox-actions button {
+    color: white;
+    font-size: 18px;
+}
+
+/* Settings Modal */
+
+.modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.5);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 200;
+    padding: 20px;
+}
+
+.modal.show {
+    display: flex;
+}
+
+.modal-box {
+    width: 100%;
+    max-width: 400px;
+    padding: 25px;
+    background: white;
+    color: #111;
+    border-radius: 20px;
+}
+
+.modal-box h2 {
+    margin-bottom: 20px;
+}
+
+.setting-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 18px 0;
+    gap: 10px;
+}
+
+.modal-box select {
+    padding: 8px;
+    border-radius: 8px;
+}
+
+.close-modal {
+    float: right;
+    font-size: 25px;
+}
+
+.modal-box .done {
+    background: #d8a9e5;
+    padding: 12px 25px;
+    border-radius: 25px;
+    margin-top: 15px;
+}
+
+/* Empty state */
+
+.empty {
+    grid-column: 1/-1;
+    text-align: center;
+    padding: 50px 15px;
+    opacity: .7;
+}
+
+/* Responsive */
+
+@media(max-width:600px) {
+    .gallery {
+        gap: 15px;
+    }
+
+    .album img {
+        height: 180px;
+    }
+
+    .gallery.grid3 .album img {
+        height: 120px;
+    }
+
+    .gallery.grid3 .album h3 {
+        font-size: 13px;
+    }
+
+    .header h1 {
+        font-size: 26px;
+    }
+}
+
+@media(min-width:900px) {
+    .gallery {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .gallery.grid3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .album img {
+        height: 280px;
+    }
+}
+</style>
+
+    </head>
+
+<body>
+
+<!-- Header -->
+<header class="header">
+    <h1 id="pageTitle">Gallery</h1>
+
+    <div class="header-icons">
+        <button class="icon-btn" id="searchBtn" title="Search">⌕</button>
+        <button class="icon-btn" id="cameraBtn" title="Upload photos">📷</button>
+        <button class="icon-btn" id="settingsBtn" title="Settings">⚙️</button>
+        <button class="icon-btn" id="menuBtn" title="More">⋮</button>
+    </div>
+</header>
+
+<div style="padding:0 15px 15px">
+    <input type="text" id="searchInput"
+    class="search-box" placeholder="Search photos or categories...">
+</div>
+
+<!-- Filters -->
+<div class="categories" id="categories"></div>
+
+<!-- Gallery -->
+<main class="gallery" id="gallery"></main>
+
+<!-- Hidden file input -->
+<input type="file" id="fileInput" accept="image/*" multiple hidden>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+
+    <button class="nav-item active" data-page="Albums">
+        <span>▣</span>Albums
+    </button>
+
+    <button class="nav-item" data-page="Videos">
+        <span>▶️</span>Videos
+    </button>
+
+    <button class="nav-item" data-page="Photos">
+        <span>▧</span>Photos
+    </button>
+
+    <button class="nav-item" data-page="Settings">
+        <span>⚙️</span>Settings
+    </button>
+
+</nav>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox">
+
+    <button class="close-lightbox" id="closeLightbox">×</button>
+
+    <img id="lightboxImg" src="" alt="Selected photo">
+
+    <div class="lightbox-info">
+        <h3 id="lightboxTitle"></h3>
+        <p id="lightboxCounter"></p>
+    </div>
+
+    <div class="lightbox-controls">
+        <button id="prevBtn">‹</button>
+        <button id="nextBtn">›</button>
+    </div>
+
+    <div class="lightbox-actions">
+        <button id="downloadBtn">⬇️ Download</button>
+        <button id="shareBtn">↗️ Share</button>
+    </div>
+
+</div>
+
+<!-- Settings Modal -->
+<div class="modal" id="settingsModal">
+    <div class="modal-box">
+
+        <button class="close-modal" id="closeSettings">×</button>
+        <h2>Gallery Settings</h2>
+
+        <div class="setting-row">
+            <span>Dark Mode</span>
+            <input type="checkbox" id="darkMode">
+        </div>
+
+        <div class="setting-row">
+            <span>Grid Layout</span>
+            <select id="gridSelect">
+                <option value="2">2 Columns</option>
+                <option value="3">3 Columns</option>
+            </select>
+        </div>
+
+        <div class="setting-row">
+            <span>Smooth Animation</span>
+            <input type="checkbox" id="animationToggle" checked>
+        </div>
+
+        <button class="done" id="doneSettings">Done</button>
+
+    </div>
+</div>
+
+<script>
+
+// ==========================
+// PHOTO DATA
+// ==========================
+
+let photos = [
+
+{
+    name:"Beautiful Nature",
+    category:"Nature",
+    url:"https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=900&q=80"
+},
+
+{
+    name:"Mountain View",
+    category:"Nature",
+    url:"https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80"
+},
+
+{
+    name:"Forest",
+    category:"Nature",
+    url:"https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=900&q=80"
+},
+
+{
+    name:"Ocean",
+    category:"Nature",
+    url:"https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80"
+},
+
+{
+    name:"City Lights",
+    category:"City",
+    url:"https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=900&q=80"
+},
+
+{
+    name:"City Street",
+    category:"City",
+    url:"https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=900&q=80"
+},
+
+{
+    name:"Cute Dog",
+    category:"Animals",
+    url:"https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=900&q=80"
+},
+
+{
+    name:"Cat",
+    category:"Animals",
+    url:"https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=900&q=80"
+},
+
+{
+    name:"Portrait",
+    category:"People",
+    url:"https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=80"
+},
+
+{
+    name:"Girl",
+    category:"People",
+    url:"https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=900&q=80"
+},
+
+{
+    name:"Flowers",
+    category:"Nature",
+    url:"https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=900&q=80"
+},
+
+{
+    name:"Sunset",
+    category:"Nature",
+    url:"https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=900&q=80"
+}
+
+];
+
+// ==========================
+// VARIABLES
+// ==========================
+
+let currentPhotos = [...photos];
+let currentIndex = 0;
+let activeCategory = "All";
+let activePage = "Albums";
+
+const gallery = document.getElementById("gallery");
+const categoriesBox = document.getElementById("categories");
+const lightbox = document.getElementById("lightbox");
+const searchInput = document.getElementById("searchInput");
+const fileInput = document.getElementById("fileInput");
+
+// ==========================
+// CATEGORY SYSTEM
+// ==========================
+
+function createCategories() {
+
+    const cats = [
+        "All",
+        "Nature",
+        "People",
+        "Animals",
+        "City",
+        "Uploads"
+    ];
+
+    categoriesBox.innerHTML = "";
+
+    cats.forEach(cat => {
+
+        const button = document.createElement("button");
+
+        button.textContent = cat;
+
+        if(cat === activeCategory) {
+            button.classList.add("active");
+        }
+
+        button.onclick = () => {
+
+            activeCategory = cat;
+
+            createCategories();
+            renderGallery();
+
+        };
+
+        categoriesBox.appendChild(button);
+
+    });
+
+}
+
+// ==========================
+// RENDER GALLERY
+// ==========================
+
+function renderGallery() {
+
+    gallery.innerHTML = "";
+
+    let filtered = [...photos];
+
+    if(activePage === "Videos") {
+
+        gallery.innerHTML =
+        '<div class="empty">🎬 Video gallery is ready for video support.</div>';
+
+        return;
+
+    }
+
+    if(activeCategory !== "All") {
+
+        filtered = filtered.filter(photo =>
+            photo.category === activeCategory
+        );
+
+    }
+
+    const query = searchInput.value.toLowerCase();
+
+    if(query) {
+
+        filtered = filtered.filter(photo =>
+            photo.name.toLowerCase().includes(query) ||
+            photo.category.toLowerCase().includes(query)
+        );
+
+    }
+
+    currentPhotos = filtered;
+
+    if(filtered.length === 0) {
+
+        gallery.innerHTML =
+        '<div class="empty">No photos found 📷</div>';
+
+        return;
+
+    }
+
+    filtered.forEach((photo,index) => {
+
+        const card = document.createElement("div");
+
+        card.className = "album";
+
+        card.innerHTML = `
+            <img src="${photo.url}" alt="${photo.name}" loading="lazy">
+            <h3>${photo.name}</h3>
+            <p>${photo.category}</p>
+        `;
+
+        card.onclick = () => openLightbox(index);
+
+        gallery.appendChild(card);
+
+    });
+
+}
+
+// ==========================
+// LIGHTBOX
+// ==========================
+
+function openLightbox(index) {
+
+    currentIndex = index;
+
+    lightbox.classList.add("show");
+
+    updateLightbox();
+
+}
+
+function updateLightbox() {
+
+    const photo = currentPhotos[currentIndex];
+
+    if(!photo) return;
+
+    document.getElementById("lightboxImg").src = photo.url;
+
+    document.getElementById("lightboxTitle").textContent = photo.name;
+
+    document.getElementById("lightboxCounter").textContent =
+    `${currentIndex + 1} / ${currentPhotos.length}`;
+
+}
+
+function nextPhoto() {
+
+    if(currentPhotos.length === 0) return;
+
+    currentIndex =
+    (currentIndex + 1) % currentPhotos.length;
+
+    updateLightbox();
+
+}
+
+function prevPhoto() {
+
+    if(currentPhotos.length === 0) return;
+
+    currentIndex =
+    (currentIndex - 1 + currentPhotos.length)
+    % currentPhotos.length;
+
+    updateLightbox();
+
+}
+
+document.getElementById("nextBtn").onclick = nextPhoto;
+document.getElementById("prevBtn").onclick = prevPhoto;
+
+document.getElementById("closeLightbox").onclick = () => {
+    lightbox.classList.remove("show");
+};
+
+// ==========================
+// KEYBOARD NAVIGATION
+// ==========================
+
+document.addEventListener("keydown", e => {
+
+    if(!lightbox.classList.contains("show")) return;
+
+    if(e.key === "ArrowRight") nextPhoto();
+
+    if(e.key === "ArrowLeft") prevPhoto();
+
+    if(e.key === "Escape") {
+        lightbox.classList.remove("show");
+    }
+
+});
+
+// ==========================
+// DOWNLOAD
+// ==========================
+
+document.getElementById("downloadBtn").onclick = async () => {
+
+    const photo = currentPhotos[currentIndex];
+
+    try {
+
+        const response = await fetch(photo.url);
+
+        const blob = await response.blob();
+
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement("a");
+
+        a.href = url;
+        a.download = photo.name + ".jpg";
+        a.click();
+
+        URL.revokeObjectURL(url);
+
+    } catch {
+
+        window.open(photo.url, "_blank");
+
+    }
+
+};
+
+// ==========================
+// SHARE
+// ==========================
+
+document.getElementById("shareBtn").onclick = async () => {
+
+    const photo = currentPhotos[currentIndex];
+
+    if(navigator.share) {
+
+        try {
+
+            await navigator.share({
+                title:photo.name,
+                url:photo.url
+            });
+
+        } catch(error) {}
+
+    } else {
+
+        try {
+
+            await navigator.clipboard.writeText(photo.url);
+
+            alert("Image link copied!");
+
+        } catch {
+
+            window.open(photo.url, "_blank");
+
+        }
+
+    }
+
+};
+
+// ==========================
+// SEARCH
+// ==========================
+
+document.getElementById("searchBtn").onclick = () => {
+
+    searchInput.classList.toggle("show");
+
+    if(searchInput.classList.contains("show")) {
+        searchInput.focus();
+    }
+
+};
+
+searchInput.addEventListener("input",renderGallery);
+
+// ==========================
+// UPLOAD PHOTO
+// ==========================
+
+document.getElementById("cameraBtn").onclick = () => {
+
+    fileInput.click();
+
+};
+
+fileInput.addEventListener("change",event => {
+
+    const files = Array.from(event.target.files);
+
+    files.forEach(file => {
+
+        if(!file.type.startsWith("image/")) return;
+
+        const photo = {
+
+            name:file.name,
+            category:"Uploads",
+            url:URL.createObjectURL(file)
+
+        };
+
+        photos.unshift(photo);
+
+    });
+
+    activeCategory = "Uploads";
+
+    createCategories();
+    renderGallery();
+
+    fileInput.value = "";
+
+});
+
+// ==========================
+// SETTINGS
+// ==========================
+
+const settingsModal =
+document.getElementById("settingsModal");
+
+document.getElementById("settingsBtn").onclick = () => {
+
+    settingsModal.classList.add("show");
+
+};
+
+document.getElementById("closeSettings").onclick = () => {
+
+    settingsModal.classList.remove("show");
+
+};
+
+document.getElementById("doneSettings").onclick = () => {
+
+    settingsModal.classList.remove("show");
+
+};
+
+document.getElementById("darkMode").onchange = event => {
+
+    document.body.classList.toggle("dark",event.target.checked);
+
+};
+
+document.getElementById("gridSelect").onchange = event => {
+
+    gallery.classList.toggle("grid3",event.target.value === "3");
+
+};
+
+document.getElementById("animationToggle").onchange = event => {
+
+    document.body.classList.toggle("no-animation",!event.target.checked);
+
+    if(!event.target.checked) {
+
+        document.querySelectorAll("*").forEach(el => {
+            el.style.transition = "none";
+        });
+
+    } else {
+
+        document.querySelectorAll("*").forEach(el => {
+            el.style.transition = "";
+        });
+
+    }
+
+};
+
+// ==========================
+// BOTTOM NAVIGATION
+// ==========================
+
+document.querySelectorAll(".nav-item").forEach(button => {
+
+    button.onclick = () => {
+
+        document.querySelectorAll(".nav-item")
+        .forEach(btn => btn.classList.remove("active"));
+
+        button.classList.add("active");
+
+        activePage = button.dataset.page;
+
+        document.getElementById("pageTitle").textContent =
+        activePage === "Photos" ? "Photos" :
+        activePage === "Videos" ? "Videos" :
+        activePage === "Settings" ? "Settings" : "Gallery";
+
+        if(activePage === "Settings") {
+
+            settingsModal.classList.add("show");
+
+        } else {
+
+            renderGallery();
+
+        }
+
+    };
+
+});
+
+// ==========================
+// MORE MENU
+// ==========================
+
+document.getElementById("menuBtn").onclick = () => {
+
+    const choice = prompt(
+        "Gallery Menu:\n1. Refresh Gallery\n2. Show All Photos\n3. Settings"
+    );
+
+    if(choice === "1") {
+
+        renderGallery();
+
+    } else if(choice === "2") {
+
+        activeCategory = "All";
+
+        createCategories();
+        renderGallery();
+
+    } else if(choice === "3") {
+
+        settingsModal.classList.add("show");
+
+    }
+
+};
+
+// ==========================
+// START
+// ==========================
+
+createCategories();
+renderGallery();
+
+</script>
+
+    
+</body>
+</html>
